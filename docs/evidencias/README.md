@@ -1,6 +1,6 @@
 # Evidencias de funcionamiento
 
-Generadas con `scripts/evidencias.mjs` el 2026-11-27T14:33:36.319Z.
+Generadas con `scripts/evidencias.mjs` el 2026-11-27T14:36:56.534Z.
 
 ## Registrar un proyecto con dos empleados nuevos
 
@@ -413,3 +413,11 @@ Respuesta:
   "data": null
 }
 ```
+
+## Documentación: Query
+
+![Documentación de Query](00-documentacion-query.png)
+
+## Documentación: Mutation
+
+![Documentación de Mutation](00-documentacion-mutation.png)
