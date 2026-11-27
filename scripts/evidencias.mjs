@@ -29,9 +29,12 @@ try {
       localStorage.setItem('graphiql:secondaryEditorFlex', '0.8');
     }, [query, JSON.stringify(variables, null, 2)]);
     const pagina = await contexto.newPage();
-    await pagina.goto(`${BASE}/graphiql?path=/graphql`, { waitUntil: 'networkidle' });
+    pagina.on('pageerror', (e) => console.error('Error en la página:', e.message));
+    pagina.on('console', (m) => m.type() === 'error' && console.error('Consola:', m.text()));
+    pagina.on('requestfailed', (r) => console.error('Falló:', r.url(), r.failure()?.errorText));
+    await pagina.goto(`${BASE}/graphiql?path=/graphql`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     const ejecutar = pagina.locator('button.graphiql-execute-button');
-    await ejecutar.waitFor({ timeout: 60000 });
+    await ejecutar.waitFor({ timeout: 120000 });
     // La respuesta mostrada en la captura es la misma que se guarda en el JSON:
     // cada operación se envía una sola vez, desde GraphiQL.
     const espera = pagina.waitForResponse((r) => {
