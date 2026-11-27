@@ -57,6 +57,21 @@ try {
       'Variables:', '', '```json', JSON.stringify(variables, null, 2), '```', '',
       'Respuesta:', '', '```json', JSON.stringify(respuesta, null, 2), '```', '');
   }
+  // Documentación: explorador de GraphiQL con las descripciones del esquema.
+  for (const tipo of ['Query', 'Mutation']) {
+    const contexto = await navegador.newContext({ viewport: { width: 1600, height: 1100 } });
+    const pagina = await contexto.newPage();
+    await pagina.goto(`${BASE}/graphiql?path=/graphql`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await pagina.locator('button.graphiql-execute-button').waitFor({ timeout: 120000 });
+    await pagina.getByRole('button', { name: /documentation explorer/i }).click();
+    const explorador = pagina.locator('.graphiql-doc-explorer');
+    await explorador.getByText(tipo, { exact: true }).first().click({ timeout: 30000 });
+    await pagina.waitForTimeout(1000);
+    const imagen = `00-documentacion-${tipo.toLowerCase()}.png`;
+    await pagina.screenshot({ path: `${SALIDA}/${imagen}` });
+    await contexto.close();
+    reporte.push(`## Documentación: ${tipo}`, '', `![Documentación de ${tipo}](${imagen})`, '');
+  }
   await writeFile(`${SALIDA}/README.md`, reporte.join('\n'));
 } finally {
   await navegador.close();
